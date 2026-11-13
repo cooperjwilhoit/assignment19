@@ -1,0 +1,11 @@
+{
+  "assignment": "assignment19",
+  "allowed": [
+    "assignment19.py"
+  ],
+  "tests": [
+    "test.py",
+    "test_submission.py"
+  ],
+  "message": "Complete assignment 19"
+}
