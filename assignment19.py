@@ -73,8 +73,38 @@ class BuckleyLeverett(object):
         return df_dkro * dkro_dS + df_dkrw * dkrw_dS
 
     def compute_saturation_front(self):
+        Swi = self.Swi
+        upper = 1.0 - self.Sor
 
-        raise NotImplementedError("Implement the shock-front saturation calculation")
+        def shock_residual(S):
+            return (
+                self.fractional_flow(S) / (S - Swi)
+                - self.d_fractional_flow_dS(S)
+            )
+
+        lower = np.nextafter(Swi, upper)
+        upper = np.nextafter(upper, lower)
+        saturation_samples = np.linspace(lower, upper, 1001)
+
+        previous_S = saturation_samples[0]
+        previous_residual = shock_residual(previous_S)
+        if previous_residual == 0.0:
+            return float(previous_S)
+
+        for S in saturation_samples[1:]:
+            residual = shock_residual(S)
+            if residual == 0.0:
+                return float(S)
+            if np.signbit(previous_residual) != np.signbit(residual):
+                return float(scipy.optimize.brenth(
+                    shock_residual,
+                    previous_S,
+                    S,
+                ))
+            previous_S = S
+            previous_residual = residual
+
+        raise ValueError("No saturation-front root found")
 
     def compute_saturation_profile(self):
 
